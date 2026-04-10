@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI - The 30 Questions of Truth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1f2937; }
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-option { transition: all 0.2s; border: 2px solid #e5e7eb; background: white; text-align: left; }
+        .btn-option:hover { border-color: #000; background-color: #f9fafb; transform: translateX(5px); }
+        .avatar-img { width: 220px; height: 220px; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        .jello-vertical { animation: jello-vertical 0.9s both; }
+        @keyframes jello-vertical { 0% { transform: scale3d(1, 1, 1); } 30% { transform: scale3d(0.75, 1.25, 1); } 40% { transform: scale3d(1.25, 0.75, 1); } 50% { transform: scale3d(0.85, 1.15, 1); } 65% { transform: scale3d(1.05, 0.95, 1); } 75% { transform: scale3d(0.95, 1.05, 1); } 100% { transform: scale3d(1, 1, 1); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div id="home" class="max-w-md text-center space-y-10 fade-in">
+        <h1 class="text-7xl font-black italic tracking-tighter text-gray-950">SBTI<span class="text-indigo-600">.30</span></h1>
+        <div class="bg-white p-6 rounded-2xl shadow-xl border-2 border-black rotate-1">
+            <p class="text-lg font-bold">30 Questions. 25 Identities. <br>One Brutal English Version.</p>
+        </div>
+        <button onclick="startQuiz()" class="w-full bg-black text-white text-2xl font-black py-5 rounded-xl hover:scale-105 transition-all shadow-lg">SCAN MY SOUL</button>
+    </div>
+
+    <div id="quiz" class="hidden max-w-xl w-full space-y-6 fade-in">
+        <div class="flex justify-between items-end">
+            <span id="progress-text" class="font-black text-2xl italic text-gray-300">01/30</span>
+            <div class="flex-1 mx-4 h-2 bg-gray-200 rounded-full mb-2 overflow-hidden border">
+                <div id="progress-bar" class="h-full bg-black transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+        <div class="bg-white p-8 rounded-[2.5rem] shadow-2xl border-4 border-black">
+            <h2 id="question-text" class="text-2xl font-black mb-8 leading-tight text-gray-900">Question?</h2>
+            <div id="options" class="grid gap-3"></div>
+        </div>
+    </div>
+
+    <div id="result" class="hidden max-w-lg w-full fade-in">
+        <div class="bg-white rounded-[3rem] p-10 shadow-2xl border-[6px] border-black text-center space-y-6">
+            <div id="result-avatar-container" class="flex justify-center jello-vertical"></div>
+            <div class="pt-4 border-t-2">
+                <p class="text-xs font-black text-indigo-600 uppercase tracking-widest">Calculated Identity:</p>
+                <h2 id="result-type" class="text-6xl font-black italic tracking-tighter">TYPE</h2>
+                <h3 id="result-title" class="text-xl font-bold text-gray-500 uppercase">TITLE</h3>
+            </div>
+            <div class="bg-gray-50 p-6 rounded-2xl border-2 border-gray-200">
+                <p id="result-desc" class="text-gray-700 leading-relaxed italic font-medium"></p>
+            </div>
+            <button onclick="location.reload()" class="w-full py-4 bg-black text-white font-black rounded-xl hover:opacity-90">RE-EVALUATE</button>
+        </div>
+    </div>
+
+    <script>
+        // 25 Characters from your image
+        const types = [
+            { id: "IMSE", title: "Self-Attacker", img: "imse.png", desc: "You are your own worst enemy. You overthink every breath you take." },
+            { id: "BOSS", title: "The Dictator", img: "boss.png", desc: "You want to control everything, including the weather and other people's joy." },
+            { id: "MUM", title: "The Nagger", img: "mum.png", desc: "You give 'constructive' advice that nobody asked for, 24/7." },
+            { id: "FAKE", title: "Social Chameleon", img: "fake.png", desc: "You have more masks than a theater. Nobody knows the real you." },
+            { id: "DEAD", title: "The Cynic", img: "dead.png", desc: "You were tired of life before you were even born." },
+            { id: "ZZZZ", title: "The NPC", img: "zzzz.png", desc: "You are currently in power-saving mode. Forever." },
+            { id: "GOGO", title: "Anxious Runner", img: "gogo.png", desc: "You're always in a hurry to get to the next thing you'll regret." },
+            { id: "FUCK", title: "Chaos Gremlin", img: "fuck.png", desc: "You find peace in the middle of a disaster you probably started." },
+            { id: "CTRL", title: "The Controller", img: "ctrl.png", desc: "Everything must be in its place, or you will have a mental breakdown." },
+            { id: "HHHH", title: "Happy Idiot", img: "hhhh.png", desc: "No thoughts, head empty. Just vibes and bad decisions." },
+            { id: "SEXY", title: "Attention Seeker", img: "sexy.png", desc: "Your self-worth is directly tied to your notification count." },
+            { id: "OJBK", title: "The Yes-Man", img: "ojbk.png", desc: "You agree with everyone just so they'll stop talking to you." },
+            { id: "POOR", title: "The Victim", img: "poor.png", desc: "Life is a tragic movie, and you are the star, the director, and the only audience." },
+            { id: "OH-NO", title: "Panic Station", img: "oh-no.png", desc: "Your heart rate spikes if someone says 'Good morning' too loudly." },
+            { id: "MONK", title: "Indifferent One", img: "monk.png", desc: "You've ascended past caring, but mostly because you're just bored." },
+            { id: "SHIT", title: "The Doomer", img: "shit.png", desc: "The glass is not just half empty; it's broken and it's your fault." },
+            { id: "THAN-K", title: "Passive Aggressor", img: "than-k.png", desc: "You say 'Thank you' but your eyes say 'I hope you trip'." },
+            { id: "MALO", title: "The Trickster", img: "malo.png", desc: "You live to tell jokes that make everyone else uncomfortable." },
+            { id: "ATM-ER", title: "Wage Slave", img: "atm-er.png", desc: "You are an ATM that only spits out frustration and tax documents." },
+            { id: "THIN-K", title: "Overthinker", img: "thin-k.png", desc: "You've analyzed this sentence for 3 hidden meanings already." },
+            { id: "SOLO", title: "The Ghost", img: "solo.png", desc: "You leave parties before the first drink is poured." },
+            { id: "LOVE-R", title: "The Romantic Fool", img: "love-r.png", desc: "You fall in love with people who don't even know you exist." },
+            { id: "WOC", title: "The Intellectual", img: "woc.png", desc: "You collect facts to hide the fact that you have no personality." },
+            { id: "DRUN-K", title: "The Mess", img: "drun-k.png", desc: "Your liver is currently writing a resignation letter." },
+            { id: "IMFW", title: "The Fixer", img: "imfw.png", desc: "You try to fix everyone else's problems while your own house is on fire." }
+        ];
+
+        const questions = [
+            { q: "Your phone rings. Unknown number. You:", a: ["Let it ring until it dies.", "Answer and say 'Who's this?!'", "Panic and hide under a table.", "Google the number while it's ringing."] },
+            { q: "Someone is wrong on the internet. You:", a: ["Write a 10-page essay to prove it.", "Mute the thread. Peace is better.", "Post a clown emoji and leave.", "Agree with them just to be weird."] },
+            { q: "Pick a morning routine:", a: ["4 AM gym and cold shower.", "Waking up at 11 AM and regretting it.", "Checking emails before opening eyes.", "Staring at the ceiling for an hour."] },
+            { q: "In a group project, you are:", a: ["The one doing everything.", "The one who disappears.", "The one suggesting 'brainstorming' then leaving.", "The one apologizing for everyone else."] },
+            { q: "How do you handle a mistake?", a: ["Blame the 'system'.", "Cry in the bathroom.", "Pretend it was a 'bold choice'.", "Fix it before anyone notices."] },
+            { q: "A stranger makes eye contact. You:", a: ["Stare back to assert dominance.", "Look at your shoes.", "Smile like a broken robot.", "Wonder if they're a hitman."] },
+            { q: "Your ideal Friday night:", a: ["Ignoring all messages.", "Planning the next 5 years.", "Doing exactly what you shouldn't.", "Wondering why no one called."] },
+            { q: "Your desk looks like:", a: ["An operating room.", "A paper factory explosion.", "Empty, because I don't work.", "Filled with snacks and toys."] },
+            { q: "The meaning of life is:", a: ["To be happy.", "To be remembered.", "Chaos. Pure chaos.", "I'll tell you after a nap."] },
+            { q: "Pick an animal:", a: ["A judgmental cat.", "A needy golden retriever.", "An awake-at-night owl.", "A honey badger."] },
+            { q: "Coffee or Tea?", a: ["Coffee (I need to vibrate).", "Tea (I pretend to be calm).", "Energy drinks (Explosive).", "Water (I am a health god)."], },
+            { q: "When you're late, it's because:", a: ["I didn't want to come.", "I slept in.", "I spent too long on my hair.", "Traffic (it's a lie)."], },
+            { q: "You find $20. You:", a: ["Keep it immediately.", "Ask if anyone dropped it (lying).", "Donate it for 'status'.", "Buy a lottery ticket."] },
+            { q: "When someone cries near you:", a: ["Pat them with a stick.", "Cry too.", "Offer logical solutions.", "Check the time."] },
+            { q: "You arrive at a party. You first:", a: ["Find the dog.", "Find the snacks.", "Find the exit.", "Find a mirror."] },
+            { q: "Your alarm goes off. You:", a: ["Snooze 10 times.", "Jump out of bed (scary).", "Contemplate existence.", "Throw the phone."] },
+            { q: "A meeting is at 9 AM. You arrive at:", a: ["8:50 AM.", "9:00 AM sharp.", "9:05 AM.", "What meeting?"] },
+            { q: "Your favorite weather:", a: ["Sunny and perfect.", "A dramatic storm.", "Foggy (to hide in).", "Air conditioning."] },
+            { q: "You see a cringe meme. You:", a: ["Leave the group chat.", "Reply with 'k'.", "Send a better one.", "Ignore it."] },
+            { q: "Small talk is:", a: ["Torture.", "Necessary evil.", "I'm weirdly good at it.", "What is that?"] },
+            { q: "You finish a great book. You:", a: ["Read it again.", "Stare at the wall.", "Read bad reviews.", "Find a new obsession."] },
+            { q: "You get a sudden cleaning urge. You:", a: ["Clean everything.", "Clean one tiny thing.", "Wait for the urge to pass.", "Get distracted by a meme."] },
+            { q: "Your emails start with:", a: ["'Per my last email...'", "'Sorry for the delay!'", "'Hi!'", "No greeting, just facts."] },
+            { q: "Conflict with a friend? You:", a: ["Address it directly.", "Ghost them.", "Post something passive-aggressive.", "Forget it happened."] },
+            { q: "The last cookie in the jar. You:", a: ["Take it.", "Leave it but stare at it.", "Give it to someone else (guilt).", "Wait for chaos."] },
+            { q: "You're lost in a city. You:", a: ["Refuse to use GPS.", "Follow GPS blindly into a river.", "Ask a stranger for help.", "Cry."] },
+            { q: "A strange smell in the office. You:", a: ["Call maintenance.", "Ignore it.", "Investigate quietly.", "Assume it's your boss."] },
+            { q: "If you were a color, you'd be:", a: ["Bright red.", "Deep blue.", "Grey.", "Fluorescent pink."] },
+            { q: "Your life motto is:", a: ["Work hard, play hard.", "Whatever happens, happens.", "Leave me alone.", "I can fix this."] },
+            { q: "Are you ready for the result?", a: ["Yes, destroy me.", "Maybe (I'm scared).", "I already know it's bad.", "Just show it already."] }
+        ];
+
+        let currentIdx = 0;
+        let totalScore = 0;
+
+        function startQuiz() {
+            document.getElementById('home').classList.add('hidden');
+            document.getElementById('quiz').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('progress-text').innerText = `${String(currentIdx + 1).padStart(2, '0')}/30`;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / 30) * 100}%`;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option w-full p-5 rounded-xl font-bold text-lg shadow-sm border-2";
+                btn.innerText = opt;
+                btn.onclick = () => {
+                    // 评分逻辑：每题答案权重 + 题目索引，确保分数足够大且随机
+                    totalScore += (i + 1) * (currentIdx + 7);
+                    next();
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function next() {
+            currentIdx++;
+            if (currentIdx < 30) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            
+            // 核心映射：取余数法，将大分值均匀映射到25个角色上
+            const resultIdx = totalScore % types.length;
+            const res = types[resultIdx];
+            
+            document.getElementById('result-avatar-container').innerHTML = `<img src="${res.img}" class="avatar-img" alt="${res.id}">`;
+            document.getElementById('result-type').innerText = res.id;
+            document.getElementById('result-title').innerText = res.title;
+            document.getElementById('result-desc').innerText = res.desc;
+        }
+    </script>
+</body>
+</html>
